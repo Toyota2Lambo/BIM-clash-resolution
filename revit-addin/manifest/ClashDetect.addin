@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+
+  <AddIn Type="Application">
+    <Name>ClashDetect Exporter</Name>
+    <Assembly>ClashDetectExporter.dll</Assembly>
+    <FullClassName>ClashDetect.ClashDetectApp</FullClassName>
+    <ClientId>a1b2c3d4-e5f6-7890-abcd-ef1234567890</ClientId>
+    <VendorId>ClashDetect</VendorId>
+    <VendorDescription>ClashDetect BIM Clash Detector</VendorDescription>
+  </AddIn>
+
+</RevitAddIns>
