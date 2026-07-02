@@ -2,15 +2,13 @@
   "name": "clashdetect",
   "private": true,
   "version": "0.1.0",
-  "type": "module",
   "main": "dist/electron/main.js",
   "scripts": {
-    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron dist/electron/main.js\"",
+    "dev": "cross-env ELECTRON_RUN_AS_NODE= electron-vite dev",
+    "build": "electron-vite build",
     "build:renderer": "vite build",
     "build:electron": "tsc -p tsconfig.electron.json",
-    "build": "npm run build:renderer && npm run build:electron",
-    "dist": "npm run build && electron-builder",
-    "preview": "vite preview"
+    "preview": "electron-vite preview"
   },
   "build": {
     "appId": "com.clashdetect.app",
@@ -37,6 +35,7 @@
     "@types/three": "^0.184.1",
     "autoprefixer": "^10.5.0",
     "jspdf": "^4.2.1",
+    "node-sqlite3-wasm": "^0.8.58",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "tailwindcss": "^4.3.0",
@@ -50,18 +49,19 @@
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
+    "@vitejs/plugin-react": "^5.2.0",
     "concurrently": "^10.0.3",
     "cross-env": "^7.0.3",
     "electron": "^42.4.0",
     "electron-builder": "^26.15.2",
+    "electron-vite": "^5.0.0",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12",
+    "vite": "^7.3.5",
     "wait-on": "^9.0.10"
   }
 }

@@ -1,11 +1,12 @@
 import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import path from 'path'
-import { fileURLToPath } from 'url'
 import { registerFileHandlers } from './ipc/fileHandler.js'
 import { registerRevitBridge } from './ipc/revitBridge.js'
 import { registerClashEngine } from './ipc/clashEngine.js'
+import { registerProjectHandlers } from './ipc/project.ipc.js'
+import { registerModelHandlers } from './ipc/model.ipc.js'
+import { registerViewpointHandlers } from './ipc/viewpoint.ipc.js'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const isDev = process.env.NODE_ENV === 'development'
 
 let mainWindow: BrowserWindow | null = null
@@ -43,6 +44,9 @@ app.whenReady().then(() => {
   registerFileHandlers(ipcMain, dialog)
   registerRevitBridge(ipcMain)
   registerClashEngine(ipcMain)
+  registerProjectHandlers(ipcMain)
+  registerModelHandlers(ipcMain)
+  registerViewpointHandlers(ipcMain)
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

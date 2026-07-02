@@ -6,6 +6,7 @@ export interface ModelEntry {
   name: string
   filePath: string
   color: string
+  discipline: string
   visible: boolean
   object3D: THREE.Group | null
   elements: ElementEntry[]
@@ -29,19 +30,15 @@ interface ModelState {
   setSelectedElement: (id: string | null) => void
   updateModelObject: (id: string, object3D: THREE.Group) => void
   setModelElements: (modelId: string, elements: ElementEntry[]) => void
+  updateModelProps: (id: string, props: Partial<Pick<ModelEntry, 'color' | 'discipline' | 'visible'>>) => void
 }
-
-const MODEL_COLORS = ['#4fc3f7', '#81c784', '#ffb74d', '#f06292', '#ce93d8', '#80cbc4']
 
 export const useModelStore = create<ModelState>((set) => ({
   models: [],
   selectedElementId: null,
 
   addModel: (model) =>
-    set((state) => {
-      const color = MODEL_COLORS[state.models.length % MODEL_COLORS.length]
-      return { models: [...state.models, { ...model, color }] }
-    }),
+    set((state) => ({ models: [...state.models, model] })),
 
   removeModel: (id) =>
     set((state) => ({ models: state.models.filter((m) => m.id !== id) })),
@@ -65,5 +62,10 @@ export const useModelStore = create<ModelState>((set) => ({
       models: state.models.map((m) =>
         m.id === modelId ? { ...m, elements } : m
       ),
+    })),
+
+  updateModelProps: (id, props) =>
+    set((state) => ({
+      models: state.models.map((m) => (m.id === id ? { ...m, ...props } : m)),
     })),
 }))

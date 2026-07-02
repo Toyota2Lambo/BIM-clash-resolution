@@ -9,7 +9,9 @@ let ifcApiReady = false
 
 async function ensureIfcApi() {
   if (ifcApiReady) return
-  ifcApi.SetWasmPath('/wasm/')
+  // '/wasm/' works with a dev server (http://); './wasm/' works with Electron file:// URLs
+  const wasmBase = window.location.protocol === 'file:' ? './wasm/' : '/wasm/'
+  ifcApi.SetWasmPath(wasmBase)
   await ifcApi.Init()
   ifcApiReady = true
 }
@@ -23,11 +25,18 @@ function mat4FromFlat(t: number[]): THREE.Matrix4 {
   )
 }
 
+interface ModelMeta {
+  id?: string
+  color?: string
+  visible?: boolean
+  discipline?: string
+}
+
 export function useIfcLoader(scene: THREE.Scene | null) {
   const { addModel, updateModelObject, setModelElements } = useModelStore()
 
   const loadIfc = useCallback(
-    async (filePath: string, arrayBuffer: ArrayBuffer) => {
+    async (filePath: string, arrayBuffer: ArrayBuffer, meta: ModelMeta = {}) => {
       if (!scene) return
 
       await ensureIfcApi()
@@ -35,15 +44,16 @@ export function useIfcLoader(scene: THREE.Scene | null) {
       const data = new Uint8Array(arrayBuffer)
       const modelID = ifcApi.OpenModel(data)
 
-      const id = `model-${Date.now()}`
+      const id   = meta.id    ?? `model-${Date.now()}`
       const name = filePath.split(/[\\/]/).pop() ?? filePath
 
       addModel({
         id,
         name,
         filePath,
-        color: '#4fc3f7',
-        visible: true,
+        color:      meta.color      ?? '#4fc3f7',
+        discipline: meta.discipline ?? 'other',
+        visible:    meta.visible    ?? true,
         object3D: null,
         elements: [],
       })
@@ -128,6 +138,25 @@ export function useIfcLoader(scene: THREE.Scene | null) {
       scene.add(group)
       updateModelObject(id, group)
       setModelElements(id, elements)
+
+      // Persist bboxes to SQLite for the clash engine
+      if (window.electronAPI) {
+        const payloads = elements.map((el) => ({
+          id:           el.id,
+          federatedId:  `${id}::${el.id}`,
+          modelId:      id,
+          globalId:     '',
+          name:         el.name,
+          type:         el.type,
+          discipline:   meta.discipline ?? 'other',
+          properties:   {},
+          bbox: {
+            min: [el.boundingBox.min.x, el.boundingBox.min.y, el.boundingBox.min.z] as [number, number, number],
+            max: [el.boundingBox.max.x, el.boundingBox.max.y, el.boundingBox.max.z] as [number, number, number],
+          },
+        }))
+        window.electronAPI.modelSaveElements(payloads).catch(() => {/* non-critical */})
+      }
 
       return id
     },
